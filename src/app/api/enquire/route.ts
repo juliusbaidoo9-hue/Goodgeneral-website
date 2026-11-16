@@ -108,13 +108,25 @@ ${message || "No additional comments provided."}
       process.env.SMTP_USER &&
       process.env.SMTP_PASS
     ) {
+      const smtpPort = Number(process.env.SMTP_PORT) || 465;
+      const isSecure = process.env.SMTP_SECURE !== undefined
+        ? process.env.SMTP_SECURE === "true"
+        : smtpPort === 465;
+
       const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT) || 465,
-        secure: process.env.SMTP_SECURE === "true" || Number(process.env.SMTP_PORT) === 465,
+        port: smtpPort,
+        secure: isSecure,
         auth: {
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_PASS,
+        },
+        connectionTimeout: 15000,
+        greetingTimeout: 15000,
+        socketTimeout: 20000,
+        tls: {
+          // Avoid rejection due to strict cipher mismatches
+          rejectUnauthorized: false,
         },
       });
 
